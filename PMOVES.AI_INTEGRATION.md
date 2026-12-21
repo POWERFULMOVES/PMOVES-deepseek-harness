@@ -61,6 +61,20 @@ directly.
 Port 3080 was verified free on the 4090 node at registration time (archon holds 3090,
 3737 and 8091). It is **not yet in `.claude/CATALOG.md`** — see below.
 
+## Worktree test runs (measured 2026-12-21, SPARK)
+
+dsh itself never reads `PMOVES_REPO_ROOT`; every dsh gate resolves against the
+checkout it runs in, so worktree checkouts of this submodule are unaffected. The
+hazard is PMOVES-side: the session env on SPARK carries
+`PMOVES_REPO_ROOT=/home/powerfulmoves/agent-zero/PMOVES.AI` (the MAIN checkout),
+so PMOVES repo-root-honouring tools and tests — `pmoves/tools/install_tools.py`,
+`pmoves/tools/tests/test_pmoves_launcher_generator.py`,
+`pmoves/tools/tests/test_claude_pmoves_launch.py`, anything reading
+`PMOVES_REPO_ROOT` or deriving repo root from env — silently measure the wrong
+repo when run from a git worktree. Set `PMOVES_REPO_ROOT=<worktree-root>` for
+the invocation; the VS Code surfaces in the main repo already pin it to
+`${workspaceFolder}`.
+
 ## Fleet registration
 
 | Surface | State |
